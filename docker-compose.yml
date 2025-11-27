@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  pf-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: pf-agent:latest
+    container_name: pf-agent
+    
+    # Mount volumes for data persistence
+    volumes:
+      - ./output:/app/output
+      - ./data:/app/data
+      - ./memory_store.json:/app/memory_store.json
+    
+    # Environment variables
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - PF_AGENT_LOG_LEVEL=${PF_AGENT_LOG_LEVEL:-INFO}
+      - PF_AGENT_MEMORY_PATH=/app/memory_store.json
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Network
+    networks:
+      - pf-agent-network
+
+networks:
+  pf-agent-network:
+    driver: bridge
+
